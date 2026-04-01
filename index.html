@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>КТ №2. WebStorage с использованием HTML-таблицы</title>
+  <style>
+    table {
+      border-collapse: collapse;
+      width: 60%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 10px;
+      text-align: center;
+    }
+    span.delete-btn {
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>WebStorage с использованием HTML-таблицы</h2>
+
+  <label>Ключ: <input type="text" id="keyInput"></label>
+  <label>Значение: <input type="text" id="valueInput"></label>
+  <button onclick="saveItem()">Сохранить</button>
+  <button onclick="clearStorage()">Очистить хранилище</button>
+  <br><br>
+
+  <label>
+    <input type="radio" name="storage" value="local" checked onchange="getStorage()"> LocalStorage
+  </label>
+  <label>
+    <input type="radio" name="storage" value="session" onchange="getStorage()"> SessionStorage
+  </label>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Ключ</th>
+        <th>Значение</th>
+        <th>Удалить</th>
+      </tr>
+    </thead>
+    <tbody id="dataBody"></tbody>
+  </table>
+
+  <script>
+    let currentStorage = localStorage; // по умолчанию localStorage
+    const tbody = document.getElementById("dataBody");
+
+    // ЗАДАНИЕ 1: обновление таблицы
+    function updateTable() {
+      tbody.innerHTML = ""; // очищаем таблицу
+
+      if (currentStorage.length === 0) {
+        let tr = document.createElement("tr");
+        let td = document.createElement("td");
+        td.colSpan = 3;
+        td.textContent = "Хранилище пусто";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        for (let i = 0; i < currentStorage.length; i++) {
+          let key = currentStorage.key(i);
+          let value = currentStorage.getItem(key);
+
+          let tr = document.createElement("tr");
+
+          let tdKey = document.createElement("td");
+          tdKey.textContent = key;
+
+          let tdValue = document.createElement("td");
+          tdValue.textContent = value;
+
+          let tdDelete = document.createElement("td");
+          let span = document.createElement("span");
+          span.textContent = "X";
+          span.classList.add("delete-btn");
+          span.onclick = function() { deleteItem(key); };
+          tdDelete.appendChild(span);
+
+          tr.appendChild(tdKey);
+          tr.appendChild(tdValue);
+          tr.appendChild(tdDelete);
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    // ЗАДАНИЕ 2: выбор хранилища
+    function getStorage() {
+      let type = document.querySelector('input[name="storage"]:checked').value;
+      currentStorage = (type === "local") ? localStorage : sessionStorage;
+      updateTable();
+    }
+
+    // ЗАДАНИЕ 3: сохранение записи
+    function saveItem() {
+      let key = document.getElementById("keyInput").value.trim();
+      let value = document.getElementById("valueInput").value.trim();
+
+      if (key && value) {
+        currentStorage.setItem(key, value);
+        updateTable();
+      } else {
+        alert("Введите ключ и значение!");
+      }
+    }
+
+    // удаление конкретного элемента
+    function deleteItem(key) {
+      currentStorage.removeItem(key);
+      updateTable();
+    }
+
+    // ЗАДАНИЕ 4: очистка хранилища
+    function clearStorage() {
+      if (confirm("Вы уверены, что хотите полностью очистить хранилище?")) {
+        currentStorage.clear();
+        updateTable();
+      }
+    }
+
+    // при загрузке страницы
+    window.onload = updateTable;
+  </script>
+</body>
+</html>
